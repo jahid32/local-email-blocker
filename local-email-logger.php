@@ -3,7 +3,7 @@
  * Plugin Name: Local Email Logger
  * Description: Disables email sending in local development and stores emails in database for review
  * Version: 1.0.0
- * Author: Your Name
+ * Author: Md Mostafizur Rahman
  */
 
 // Prevent direct access
@@ -15,6 +15,7 @@ class LocalEmailLogger {
 
     private $table_name;
     private $smtp_detected = false;
+    private $block_this_email = false;
 
     public function __construct() {
         global $wpdb;
@@ -30,14 +31,22 @@ class LocalEmailLogger {
         register_deactivation_hook(__FILE__, array($this, 'cleanup'));
     }
 
+    
     public function init() {
         // Check if we should block emails (either local development or manual setting)
         if ($this->should_block_emails()) {
             add_filter('wp_mail', array($this, 'intercept_email'), 999);
+            add_action('phpmailer_init', array($this, 'prevent_sending'), 999);
         }
     }
 
     private function should_block_emails() {
+        // Check if blocking is forced even with SMTP
+        $force_block_on_smtp = get_option('local_email_logger_block_on_smtp', false);
+        if ($force_block_on_smtp) {
+            return true;
+        }
+
         // Check manual setting first
         $manual_block = get_option('local_email_logger_block_emails', false);
         if ($manual_block) {
@@ -177,8 +186,22 @@ class LocalEmailLogger {
 
         $wpdb->insert($this->table_name, $email_data);
 
-        // Return false to prevent actual email sending
-        return false;
+        // Set a flag to block this email in the phpmailer_init action
+        $this->block_this_email = true;
+
+        // Return true to trick wp_mail into thinking the email was sent.
+        return true;
+    }
+
+    public function prevent_sending($phpmailer) {
+        if ($this->block_this_email) {
+            // Reset the flag
+            $this->block_this_email = false;
+
+            // By clearing all recipients, the send will fail internally
+            // in a way that SMTP plugins should handle gracefully.
+            $phpmailer->clearAllRecipients();
+        }
     }
 
     public function create_table() {
@@ -222,6 +245,7 @@ class LocalEmailLogger {
     public function admin_init() {
         register_setting('email_logger_settings', 'local_email_logger_block_emails');
         register_setting('email_logger_settings', 'local_email_logger_smtp_bypass');
+        register_setting('email_logger_settings', 'local_email_logger_block_on_smtp');
 
         add_settings_section(
             'email_logger_main_section',
@@ -239,6 +263,14 @@ class LocalEmailLogger {
         );
 
         add_settings_field(
+            'block_on_smtp',
+            'Block Even With SMTP',
+            array($this, 'block_on_smtp_callback'),
+            'email_logger_settings',
+            'email_logger_main_section'
+        );
+
+        add_settings_field(
             'smtp_bypass',
             'SMTP Configuration',
             array($this, 'smtp_bypass_callback'),
@@ -249,6 +281,16 @@ class LocalEmailLogger {
 
     public function settings_section_callback() {
         echo '<p>Configure when emails should be blocked and logged instead of sent.</p>';
+    }
+
+    public function block_on_smtp_callback() {
+        $option = get_option('local_email_logger_block_on_smtp', false);
+
+        echo '<label>';
+        echo '<input type="checkbox" name="local_email_logger_block_on_smtp" value="1" ' . checked(1, $option, false) . ' />';
+        echo ' Always block emails, even if SMTP is configured';
+        echo '</label>';
+        echo '<p class="description">When checked, this option will force all emails to be logged, overriding any active SMTP plugin settings. This is useful for debugging or forcing all emails to be logged on a live site.</p>';
     }
 
     public function block_emails_callback() {
@@ -325,6 +367,9 @@ class LocalEmailLogger {
                 <?php if ($this->should_block_emails()): ?>
                     <div class="notice notice-info inline">
                         <p><strong>✓ Email blocking is ACTIVE</strong></p>
+                        <?php if (get_option('local_email_logger_block_on_smtp', false)): ?>
+                            <p>Reason: Always blocking emails (even with SMTP) is enabled</p>
+                        <?php endif; ?>
                         <?php if ($this->is_local_development()): ?>
                             <p>Reason: Local development environment detected</p>
                         <?php endif; ?>
