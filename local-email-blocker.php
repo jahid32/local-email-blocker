@@ -4,8 +4,11 @@
  * Description: Disables email sending in local development and stores emails in database for review
  * Version: 1.1.0
  * Author: Md Mostafizur Rahman
+ * Author URI: https://github.com/jahid32
+ * Plugin URI:https://wordpress.org/plugins/local-email-blocker
  * Text Domain: local-email-blocker
  * Domain Path: /languages
+ * License: GPL-2.0+
  */
 
 if (!defined('ABSPATH')) {

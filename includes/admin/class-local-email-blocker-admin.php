@@ -51,9 +51,9 @@ class Local_Email_Blocker_Admin {
     }
 
     public function register_settings() {
-        register_setting('email_blocker_settings', 'local_email_blocker_block_emails');
-        register_setting('email_blocker_settings', 'local_email_blocker_smtp_bypass');
-        register_setting('email_blocker_settings', 'local_email_blocker_block_on_smtp');
+        register_setting('email_blocker_settings', 'local_email_blocker_block_emails', array('sanitize_callback' => 'absint'));
+        register_setting('email_blocker_settings', 'local_email_blocker_smtp_bypass', array('sanitize_callback' => 'absint'));
+        register_setting('email_blocker_settings', 'local_email_blocker_block_on_smtp', array('sanitize_callback' => 'absint'));
 
         add_settings_section(
             'email_blocker_main_section',
@@ -88,25 +88,25 @@ class Local_Email_Blocker_Admin {
     }
 
     public function settings_section_callback() {
-        echo '<p>' . __('Configure when emails should be blocked and logged instead of sent.', 'local-email-blocker') . '</p>';
+        echo '<p>' . esc_html__('Configure when emails should be blocked and logged instead of sent.', 'local-email-blocker') . '</p>';
     }
 
     public function block_on_smtp_callback() {
         $option = get_option('local_email_blocker_block_on_smtp', false);
-        echo '<label><input type="checkbox" name="local_email_blocker_block_on_smtp" value="1" ' . checked(1, $option, false) . ' /> ' . __('Always block emails, even if SMTP is configured', 'local-email-blocker') . '</label>';
-        echo '<p class="description">' . __('When checked, this option will force all emails to be logged, overriding any active SMTP plugin settings. This is useful for debugging or forcing all emails to be logged on a live site.', 'local-email-blocker') . '</p>';
+        echo '<label><input type="checkbox" name="local_email_blocker_block_on_smtp" value="1" ' . checked(1, $option, false) . ' /> ' . esc_html__('Always block emails, even if SMTP is configured', 'local-email-blocker') . '</label>';
+        echo '<p class="description">' . esc_html__('When checked, this option will force all emails to be logged, overriding any active SMTP plugin settings. This is useful for debugging or forcing all emails to be logged on a live site.', 'local-email-blocker') . '</p>';
     }
 
     public function block_emails_callback() {
         $option = get_option('local_email_blocker_block_emails', false);
         $is_local = Local_Email_Blocker::get_instance()->is_local_development();
 
-        echo '<label><input type="checkbox" name="local_email_blocker_block_emails" value="1" ' . checked(1, $option, false) . ' /> ' . __('Block all outgoing emails (useful for staging environments)', 'local-email-blocker') . '</label>';
+        echo '<label><input type="checkbox" name="local_email_blocker_block_emails" value="1" ' . checked(1, $option, false) . ' /> ' . esc_html__('Block all outgoing emails (useful for staging environments)', 'local-email-blocker') . '</label>';
 
         if ($is_local) {
-            echo '<p class="description" style="color: #d63638;"><strong>' . __('Note:', 'local-email-blocker') . '</strong> ' . __('Local development environment detected. Emails will be blocked automatically even if this option is unchecked.', 'local-email-blocker') . '</p>';
+            echo '<p class="description" style="color: #d63638;"><strong>' . esc_html__('Note:', 'local-email-blocker') . '</strong> ' . esc_html__('Local development environment detected. Emails will be blocked automatically even if this option is unchecked.', 'local-email-blocker') . '</p>';
         } else {
-            echo '<p class="description">' . __('When enabled, all emails will be intercepted and stored in the database instead of being sent. Perfect for staging environments.', 'local-email-blocker') . '</p>';
+            echo '<p class="description">' . esc_html__('When enabled, all emails will be intercepted and stored in the database instead of being sent. Perfect for staging environments.', 'local-email-blocker') . '</p>';
         }
     }
 
@@ -114,22 +114,22 @@ class Local_Email_Blocker_Admin {
         $option = get_option('local_email_blocker_smtp_bypass', false);
         $smtp_configured = Local_Email_Blocker::get_instance()->is_smtp_configured();
 
-        echo '<div style="margin-bottom: 15px;"><p><strong>' . __('SMTP Status:', 'local-email-blocker') . '</strong> ';
+        echo '<div style="margin-bottom: 15px;"><p><strong>' . esc_html__('SMTP Status:', 'local-email-blocker') . '</strong> ';
         if ($smtp_configured) {
-            echo '<span style="color: #00a32a;">✓ ' . __('SMTP is configured', 'local-email-blocker') . '</span>';
+            echo '<span style="color: #00a32a;">✓ ' . esc_html__('SMTP is configured', 'local-email-blocker') . '</span>';
         } else {
-            echo '<span style="color: #d63638;">✗ ' . __('No SMTP configuration detected', 'local-email-blocker') . '</span>';
+            echo '<span style="color: #d63638;">✗ ' . esc_html__('No SMTP configuration detected', 'local-email-blocker') . '</span>';
         }
         echo '</p></div>';
 
-        echo '<label><input type="checkbox" name="local_email_blocker_smtp_bypass" value="1" ' . checked(1, $option, false) . ' /> ' . __('Allow emails even without SMTP configuration', 'local-email-blocker') . '</label>';
+        echo '<label><input type="checkbox" name="local_email_blocker_smtp_bypass" value="1" ' . checked(1, $option, false) . ' /> ' . esc_html__('Allow emails even without SMTP configuration', 'local-email-blocker') . '</label>';
 
         if (!$smtp_configured && !$option) {
-            echo '<div class="notice notice-warning inline" style="margin-top: 10px;"><p><strong>' . __('Warning:', 'local-email-blocker') . '</strong> ' . __('No SMTP configuration detected. Emails are being blocked to prevent delivery issues.', 'local-email-blocker') . '</p><p>' . __('Either configure SMTP or check the option above to allow default mail delivery.', 'local-email-blocker') . '</p></div>';
+            echo '<div class="notice notice-warning inline" style="margin-top: 10px;"><p><strong>' . esc_html__('Warning:', 'local-email-blocker') . '</strong> ' . esc_html__('No SMTP configuration detected. Emails are being blocked to prevent delivery issues.', 'local-email-blocker') . '</p><p>' . esc_html__('Either configure SMTP or check the option above to allow default mail delivery.', 'local-email-blocker') . '</p></div>';
         }
 
-        echo '<p class="description">' . __('When SMTP is not configured, emails may fail to deliver or end up in spam. This plugin blocks emails in such cases unless you explicitly allow it.', 'local-email-blocker') . '</p>';
-        echo '<div style="margin-top: 15px; padding: 10px; background: #f9f9f9; border-left: 4px solid #00a32a;"><h4 style="margin-top: 0;">' . __('Supported SMTP Plugins:', 'local-email-blocker') . '</h4><ul style="margin-bottom: 0;"><li>WP Mail SMTP</li><li>Easy WP SMTP</li><li>Post SMTP (Postman SMTP)</li><li>FluentSMTP</li><li>WP SMTP</li><li>' . __('Custom wp-config.php SMTP settings', 'local-email-blocker') . '</li></ul></div>';
+        echo '<p class="description">' . esc_html__('When SMTP is not configured, emails may fail to deliver or end up in spam. This plugin blocks emails in such cases unless you explicitly allow it.', 'local-email-blocker') . '</p>';
+        echo '<div style="margin-top: 15px; padding: 10px; background: #f9f9f9; border-left: 4px solid #00a32a;"><h4 style="margin-top: 0;">' . esc_html__('Supported SMTP Plugins:', 'local-email-blocker') . '</h4><ul style="margin-bottom: 0;"><li>WP Mail SMTP</li><li>Easy WP SMTP</li><li>Post SMTP (Postman SMTP)</li><li>FluentSMTP</li><li>WP SMTP</li><li>' . esc_html__('Custom wp-config.php SMTP settings', 'local-email-blocker') . '</li></ul></div>';
     }
 
     public function email_log_page() {
@@ -141,15 +141,15 @@ class Local_Email_Blocker_Admin {
     }
 
     public function get_email_details() {
-        if (!wp_verify_nonce($_POST['nonce'], 'get_email_details')) {
+        if (!isset($_POST['nonce']) || !wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['nonce'])), 'get_email_details')) {
             wp_die('Security check failed');
         }
 
         global $wpdb;
-        $email_id = intval($_POST['email_id']);
+        $email_id = isset($_POST['email_id']) ? absint($_POST['email_id']) : 0;
         $table_name = $wpdb->prefix . 'local_email_log';
 
-        $email = $wpdb->get_row($wpdb->prepare("SELECT * FROM {$table_name} WHERE id = %d", $email_id));
+        $email = $wpdb->get_row($wpdb->prepare("SELECT * FROM " . esc_sql($table_name) . " WHERE id = %d", $email_id));
 
         if ($email) {
             ob_start();
@@ -162,13 +162,13 @@ class Local_Email_Blocker_Admin {
     }
 
     public function delete_email() {
-        if (!wp_verify_nonce($_POST['nonce'], 'delete_email')) {
+        if (!isset($_POST['nonce']) || !wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['nonce'])), 'delete_email')) {
             wp_die('Security check failed');
         }
 
         global $wpdb;
-        $email_id = intval($_POST['email_id']);
-        $table_name = $wpdb->prefix . 'local_email_block';
+        $email_id = isset($_POST['email_id']) ? absint($_POST['email_id']) : 0;
+        $table_name = $wpdb->prefix . 'local_email_log';
 
         $result = $wpdb->delete($table_name, array('id' => $email_id));
 
@@ -180,13 +180,13 @@ class Local_Email_Blocker_Admin {
     }
 
     public function clear_all_emails() {
-        if (!wp_verify_nonce($_POST['nonce'], 'clear_all_emails')) {
+        if (!isset($_POST['nonce']) || !wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['nonce'])), 'clear_all_emails')) {
             wp_die('Security check failed');
         }
 
         global $wpdb;
         $table_name = $wpdb->prefix . 'local_email_log';
-        $wpdb->query("TRUNCATE TABLE {$table_name}");
+        $wpdb->query("TRUNCATE TABLE " . esc_sql($table_name));
 
         wp_send_json_success('All emails cleared');
     }

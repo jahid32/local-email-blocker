@@ -112,7 +112,7 @@ class Local_Email_Blocker {
 
     public function is_local_development() {
         $local_hosts = array('localhost', '127.0.0.1', '::1', '.local', '.test', '.dev');
-        $server_name = $_SERVER['SERVER_NAME'] ?? '';
+        $server_name = isset($_SERVER['SERVER_NAME']) ? sanitize_text_field(wp_unslash($_SERVER['SERVER_NAME'])) : '';
 
         foreach ($local_hosts as $local_host) {
             if (strpos($server_name, $local_host) !== false) {

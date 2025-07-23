@@ -1,9 +1,9 @@
 === Local Email Blocker ===
 Contributors: jahid32
 Donate Link:
-Tags: email, block, development, staging, log, debug, mail, smtp, intercept
+Tags: email, block, development, staging, log
 Requires at least: 5.0
-Tested up to: 6.5
+Tested up to: 6.8
 Stable tag: 1.1.0
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
