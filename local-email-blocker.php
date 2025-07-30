@@ -33,6 +33,11 @@ if (!defined('LOCAL_EMAIL_BLOCKER_VERSION')) {
 
 require_once LOCAL_EMAIL_BLOCKER_PATH . 'includes/class-local-email-blocker.php';
 
+function local_email_blocker_activate() {
+    Local_Email_Blocker::get_instance()->create_table();
+}
+register_activation_hook(LOCAL_EMAIL_BLOCKER_FILE, 'local_email_blocker_activate');
+
 function local_email_blocker() {
     return Local_Email_Blocker::get_instance();
 }
@@ -48,6 +53,4 @@ function local_email_blocker_init() {
     }
 }
 
-add_action('init', function() {
-    load_plugin_textdomain('local-email-blocker', false, dirname(plugin_basename(__FILE__)) . '/languages');
-});
+

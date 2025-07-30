@@ -21,7 +21,6 @@ class Local_Email_Blocker {
 
     public function init() {
         add_action('init', array($this, 'check_blocking_status'));
-        register_activation_hook(LOCAL_EMAIL_BLOCKER_FILE, array($this, 'create_table'));
         register_deactivation_hook(LOCAL_EMAIL_BLOCKER_FILE, array($this, 'cleanup'));
     }
 
