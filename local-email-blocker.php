@@ -32,7 +32,7 @@ if ( ! defined( 'LEBDEV_VERSION' ) ) {
 require_once LEBDEV_PATH . 'vendor/autoload.php';
 
 function lebdev_activate() {
-    Jahid\EmailBlocker\EmailBlocker::get_instance()->create_table();
+    Jahid\EmailBlocker\DB::get_instance()->create_table();
 }
 register_activation_hook( LEBDEV_FILE, 'lebdev_activate' );
 

@@ -130,8 +130,6 @@ class EmailBlocker {
     }
 
     public function intercept_email($args) {
-        global $wpdb;
-
         $email_data = array(
             'to_email'    => is_array($args['to']) ? implode(', ', $args['to']) : $args['to'],
             'subject'     => $args['subject'],
@@ -141,7 +139,7 @@ class EmailBlocker {
             'created_at'  => current_time('mysql'),
         );
 
-        $wpdb->insert($this->table_name, $email_data);
+        DB::get_instance()->insert_email($email_data);
         $this->block_this_email = true;
         return true;
     }
@@ -153,22 +151,7 @@ class EmailBlocker {
         }
     }
 
-    public function create_table() {
-        global $wpdb;
-        $charset_collate = $wpdb->get_charset_collate();
-        $sql = "CREATE TABLE {$this->table_name} (
-            id mediumint(9) NOT NULL AUTO_INCREMENT,
-            to_email varchar(255) NOT NULL,
-            subject varchar(255) NOT NULL,
-            message longtext NOT NULL,
-            headers text,
-            attachments text,
-            created_at datetime DEFAULT CURRENT_TIMESTAMP,
-            PRIMARY KEY (id)
-        ) $charset_collate;";
-        require_once(ABSPATH . 'wp-admin/includes/upgrade.php');
-        dbDelta($sql);
-    }
+    
 
     public function cleanup() {
         // Optional: Add a setting to control this

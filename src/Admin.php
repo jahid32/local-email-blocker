@@ -28,23 +28,23 @@ class Admin {
             __('Email Blocker', 'local-email-blocker'),
             __('Email Blocker', 'local-email-blocker'),
             'manage_options',
-            'local-email-blocker',
+            'lebdev-email-blocker',
             array($this, 'email_log_page'),
             'dashicons-email-alt',
             80
         );
 
         add_submenu_page(
-            'local-email-blocker',
+            'lebdev-email-blocker',
             __('Email Log', 'local-email-blocker'),
             __('Email Log', 'local-email-blocker'),
             'manage_options',
-            'local-email-blocker',
+            'lebdev-email-blocker',
             array($this, 'email_log_page')
         );
 
         add_submenu_page(
-            'local-email-blocker',
+            'lebdev-email-blocker',
             __('Settings', 'local-email-blocker'),
             __('Settings', 'local-email-blocker'),
             'manage_options',
@@ -136,6 +136,24 @@ class Admin {
     }
 
     public function email_log_page() {
+        $email_list_table = new EmailListTable();
+        $email_list_table->prepare_items();
+
+        if ('delete' === $email_list_table->current_action()) {
+            if (!isset($_REQUEST['email_id']) || !is_array($_REQUEST['email_id'])) {
+                return;
+            }
+
+            $email_ids = array_map('absint', $_REQUEST['email_id']);
+
+            foreach ($email_ids as $email_id) {
+                DB::get_instance()->delete_email($email_id);
+            }
+
+            wp_redirect(remove_query_arg(array('action', 'email_id')));
+            exit;
+        }
+
         require_once LEBDEV_PATH . 'templates/admin/email-log-page.php';
     }
 
@@ -148,11 +166,8 @@ class Admin {
             wp_die('Security check failed');
         }
 
-        global $wpdb;
         $email_id = isset($_POST['email_id']) ? absint($_POST['email_id']) : 0;
-        $table_name = $wpdb->prefix . 'lebdev_email_log';
-
-        $email = $wpdb->get_row($wpdb->prepare("SELECT * FROM " . esc_sql($table_name) . " WHERE id = %d", $email_id));
+        $email = DB::get_instance()->get_email($email_id);
 
         if ($email) {
             ob_start();
@@ -169,17 +184,9 @@ class Admin {
             wp_die('Security check failed');
         }
 
-        global $wpdb;
         $email_id = isset($_POST['email_id']) ? absint($_POST['email_id']) : 0;
-        $table_name = $wpdb->prefix . 'lebdev_email_log';
-
-        $result = $wpdb->delete($table_name, array('id' => $email_id));
-
-        if ($result) {
-            wp_send_json_success('Email deleted');
-        } else {
-            wp_send_json_error('Failed to delete email');
-        }
+        DB::get_instance()->delete_email($email_id);
+        wp_send_json_success();
     }
 
     public function clear_all_emails() {
@@ -187,22 +194,19 @@ class Admin {
             wp_die('Security check failed');
         }
 
-        global $wpdb;
-        $table_name = $wpdb->prefix . 'lebdev_email_log';
-        $wpdb->query("TRUNCATE TABLE " . esc_sql($table_name));
-
-        wp_send_json_success('All emails cleared');
+        DB::get_instance()->clear_all_emails();
+        wp_send_json_success();
     }
 
     public function enqueue_assets($hook) {
-        if ('toplevel_page_lebdev' !== $hook && 'email-blocker_page_lebdev-settings' !== $hook) {
+        if ('toplevel_page_lebdev-email-blocker' !== $hook && 'lebdev-email-blocker_page_lebdev-settings' !== $hook) {
             return;
         }
 
         wp_enqueue_style('lebdev-admin', LEBDEV_URL . 'assets/css/admin.css', array(), LEBDEV_VERSION);
         wp_enqueue_script('lebdev-admin', LEBDEV_URL . 'assets/js/admin.js', array('jquery'), LEBDEV_VERSION, true);
 
-        wp_localize_script('lebdev-admin', 'local-email-blocker', array(
+        wp_localize_script('lebdev-admin', 'lebdev', array(
             'ajax_url' => admin_url('admin-ajax.php'),
             'nonce'    => array(
                 'get_email_details' => wp_create_nonce('lebdev_get_email_details'),
