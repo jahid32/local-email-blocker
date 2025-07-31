@@ -1,6 +1,9 @@
 <?php
+namespace Jahid\EmailBlocker;
 
-class Local_Email_Blocker {
+if ( ! defined( 'ABSPATH' ) ) exit; // Exit if accessed directly
+
+class EmailBlocker {
 
     private static $instance;
     private $table_name;
@@ -16,12 +19,12 @@ class Local_Email_Blocker {
 
     private function __construct() {
         global $wpdb;
-        $this->table_name = $wpdb->prefix . 'local_email_log';
+        $this->table_name = $wpdb->prefix . 'lebdev_email_log';
     }
 
     public function init() {
         add_action('init', array($this, 'check_blocking_status'));
-        register_deactivation_hook(LOCAL_EMAIL_BLOCKER_FILE, array($this, 'cleanup'));
+        register_deactivation_hook(LEBDEV_FILE, array($this, 'cleanup'));
     }
 
     public function check_blocking_status() {
@@ -32,11 +35,11 @@ class Local_Email_Blocker {
     }
 
     public function should_block_emails() {
-        if (get_option('local_email_blocker_block_on_smtp', false)) {
+        if (get_option('lebdev_block_on_smtp', false)) {
             return true;
         }
 
-        if (get_option('local_email_blocker_block_emails', false)) {
+        if (get_option('lebdev_block_emails', false)) {
             return true;
         }
 
@@ -44,7 +47,7 @@ class Local_Email_Blocker {
             return true;
         }
 
-        if (!get_option('local_email_blocker_smtp_bypass', false) && !$this->is_smtp_configured()) {
+        if (!get_option('lebdev_smtp_bypass', false) && !$this->is_smtp_configured()) {
             return true;
         }
 

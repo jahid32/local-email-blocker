@@ -1,21 +1,22 @@
 <?php
+if ( ! defined( 'ABSPATH' ) ) exit; // Exit if accessed directly
 
 global $wpdb;
-$table_name = $wpdb->prefix . 'local_email_log';
+$table_name = $wpdb->prefix . 'lebdev_email_log';
 
-if (isset($_POST['action']) && $_POST['action'] === 'clear_all' && isset($_POST['_wpnonce']) && wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['_wpnonce'])), 'clear_all_emails')) {
+if (isset($_POST['action']) && $_POST['action'] === 'clear_all' && isset($_POST['_wpnonce']) && wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['_wpnonce'])), 'lebdev_clear_all_emails')) {
     $wpdb->query("TRUNCATE TABLE " . esc_sql($table_name));
     echo '<div class="notice notice-success"><p>' . esc_html__('All emails cleared!', 'local-email-blocker') . '</p></div>';
 }
 
-$emails = $wpdb->get_results($wpdb->prepare("SELECT * FROM " . esc_sql($table_name) . " ORDER BY created_at DESC LIMIT %d", 50));
+$emails = $wpdb->get_results($wpdb->prepare("SELECT * FROM " . esc_sql($table_name) . " ORDER BY created_at DESC LIMIT %d", 50)); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery
 
 if ($wpdb->last_error) {
     echo '<div class="notice notice-error"><p><strong>Database Error:</strong> ' . esc_html($wpdb->last_error) . '</p></div>';
 }
 
 $total_emails = $wpdb->get_var($wpdb->prepare("SELECT COUNT(*) FROM " . esc_sql($table_name)));
-$should_block_emails = Local_Email_Blocker::get_instance()->should_block_emails();
+$should_block_emails = Jahid\EmailBlocker\EmailBlocker::get_instance()->should_block_emails();
 
 ?>
 <div class="wrap">
@@ -24,32 +25,31 @@ $should_block_emails = Local_Email_Blocker::get_instance()->should_block_emails(
     <?php if ($should_block_emails): ?>
         <div class="notice notice-info">
             <p><strong><?php esc_html_e('Email Blocking Active:', 'local-email-blocker'); ?></strong> <?php esc_html_e('Emails are being intercepted and logged instead of sent.', 'local-email-blocker'); ?></p>
-            <?php if (Local_Email_Blocker::get_instance()->is_local_development()): ?>
+            <?php if (Jahid\EmailBlocker\EmailBlocker::get_instance()->is_local_development()): ?>
                 <p><em><?php esc_html_e('Reason: Local development environment detected', 'local-email-blocker'); ?></em></p>
             <?php endif; ?>
-            <?php if (get_option('local_email_blocker_block_emails', false)): ?>
-                <p><em><?php
+            <?php if (get_option('lebdev_block_emails', false)):
                 // translators: %s: URL to plugin settings page.
-                echo wp_kses_post(sprintf(__('Reason: Manual blocking is enabled in <a href="%s">settings</a>', 'local-email-blocker'), esc_url(admin_url('admin.php?page=local-email-blocker-settings')))); ?></em></p>
+                echo wp_kses_post(sprintf(__('Reason: Manual blocking is enabled in <a href="%s">settings</a>', 'local-email-blocker'), esc_url(admin_url('admin.php?page=lebdev-settings')))); ?></em></p>
             <?php endif; ?>
-            <?php if (!get_option('local_email_blocker_smtp_bypass', false) && !Local_Email_Blocker::get_instance()->is_smtp_configured()): ?>
+            <?php if (!get_option('lebdev_smtp_bypass', false) && !Jahid\EmailBlocker\EmailBlocker::get_instance()->is_smtp_configured()): ?>
                 <p><em><?php
                 // translators: %s: URL to plugin settings page.
-                echo wp_kses_post(sprintf(__('Reason: No SMTP configuration detected. <a href="%s">Configure in settings</a>', 'local-email-blocker'), esc_url(admin_url('admin.php?page=local-email-blocker-settings')))); ?></em></p>
+                echo wp_kses_post(sprintf(__('Reason: No SMTP configuration detected. <a href="%s">Configure in settings</a>', 'local-email-blocker'), esc_url(admin_url('admin.php?page=lebdev-settings')))); ?></em></p>
             <?php endif; ?>
         </div>
     <?php else: ?>
         <div class="notice notice-warning">
             <p><strong><?php esc_html_e('Email Blocking Inactive:', 'local-email-blocker'); ?></strong> <?php
             // translators: %s: URL to plugin settings page.
-            echo wp_kses_post(sprintf(__('Emails are being sent normally. <a href="%s">Enable blocking</a> for staging environments.', 'local-email-blocker'), esc_url(admin_url('admin.php?page=local-email-blocker-settings')))); ?></p>
+            echo wp_kses_post(sprintf(__('Emails are being sent normally. <a href="%s">Enable blocking</a> for staging environments.', 'local-email-blocker'), esc_url(admin_url('admin.php?page=lebdev-settings')))); ?></p>
         </div>
     <?php endif; ?>
 
     <div class="tablenav top">
         <div class="alignleft actions">
             <form method="post" style="display: inline;">
-                <?php wp_nonce_field('clear_all_emails'); ?>
+                <?php wp_nonce_field('lebdev_clear_all_emails'); ?>
                 <input type="hidden" name="action" value="clear_all">
                 <input type="submit" class="button" value="<?php esc_attr_e('Clear All Emails', 'local-email-blocker'); ?>"
                        onclick="return confirm('<?php esc_attr_e('Are you sure you want to delete all logged emails?', 'local-email-blocker'); ?>');">

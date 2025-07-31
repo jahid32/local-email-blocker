@@ -4,10 +4,10 @@ jQuery(document).ready(function($) {
         e.preventDefault();
         var emailId = $(this).data('id');
 
-        $.post(localEmailBlocker.ajax_url, {
-            action: 'get_email_details',
+        $.post(lebdev.ajax_url, {
+            action: 'lebdev_get_email_details',
             email_id: emailId,
-            nonce: localEmailBlocker.nonce.get_email_details
+            nonce: lebdev.nonce.get_email_details
         }, function(response) {
             if (response.success) {
                 $('#email-details').html(response.data);
@@ -23,10 +23,10 @@ jQuery(document).ready(function($) {
             var emailId = $(this).data('id');
             var row = $(this).closest('tr');
 
-            $.post(localEmailBlocker.ajax_url, {
-                action: 'delete_email',
+            $.post(lebdev.ajax_url, {
+                action: 'lebdev_delete_email',
                 email_id: emailId,
-                nonce: localEmailBlocker.nonce.delete_email
+                nonce: lebdev.nonce.delete_email
             }, function(response) {
                 if (response.success) {
                     row.fadeOut();

@@ -1,14 +1,15 @@
 <?php
+if ( ! defined( 'ABSPATH' ) ) exit; // Exit if accessed directly
 
-$should_block_emails = Local_Email_Blocker::get_instance()->should_block_emails();
+$should_block_emails = Jahid\EmailBlocker\EmailBlocker::get_instance()->should_block_emails();
 
 ?>
 <div class="wrap">
     <h1><?php esc_html_e('Email Blocker Settings', 'local-email-blocker'); ?></h1>
     <form method="post" action="options.php">
         <?php
-        settings_fields('email_blocker_settings');
-        do_settings_sections('email_blocker_settings');
+        settings_fields('lebdev_settings');
+        do_settings_sections('lebdev_settings');
         submit_button();
         ?>
     </form>
@@ -18,16 +19,16 @@ $should_block_emails = Local_Email_Blocker::get_instance()->should_block_emails(
         <?php if ($should_block_emails): ?>
             <div class="notice notice-info inline">
                 <p><strong><?php esc_html_e('✓ Email blocking is ACTIVE', 'local-email-blocker'); ?></strong></p>
-                <?php if (get_option('local_email_blocker_block_on_smtp', false)): ?>
-                    <p><?php esc_html_e('Reason: Always blocking emails (even with SMTP) is enabled', 'local-email-blocker'); ?></p>
-                <?php endif; ?>
-                <?php if (Local_Email_Blocker::get_instance()->is_local_development()): ?>
+                <?php if (get_option('lebdev_block_on_smtp', false)):
+                    echo '<p>' . esc_html__('Reason: Always blocking emails (even with SMTP) is enabled', 'local-email-blocker') . '</p>';
+                endif; ?>
+                <?php if (Jahid\EmailBlocker\EmailBlocker::get_instance()->is_local_development()): ?>
                     <p><?php esc_html_e('Reason: Local development environment detected', 'local-email-blocker'); ?></p>
                 <?php endif; ?>
-                <?php if (get_option('local_email_blocker_block_emails', false)): ?>
-                    <p><?php esc_html_e('Reason: Manual blocking is enabled', 'local-email-blocker'); ?></p>
-                <?php endif; ?>
-                <?php if (!get_option('local_email_blocker_smtp_bypass', false) && !Local_Email_Blocker::get_instance()->is_smtp_configured()): ?>
+                <?php if (get_option('lebdev_block_emails', false)):
+                    echo '<p>' . esc_html__('Reason: Manual blocking is enabled', 'local-email-blocker') . '</p>';
+                endif; ?>
+                <?php if (!get_option('lebdev_smtp_bypass', false) && !Jahid\EmailBlocker\EmailBlocker::get_instance()->is_smtp_configured()): ?>
                     <p><?php esc_html_e('Reason: No SMTP configuration detected', 'local-email-blocker'); ?></p>
                 <?php endif; ?>
                 <p><?php esc_html_e('All emails are being intercepted and logged instead of sent.', 'local-email-blocker'); ?></p>
@@ -35,7 +36,7 @@ $should_block_emails = Local_Email_Blocker::get_instance()->should_block_emails(
         <?php else: ?>
             <div class="notice notice-success inline">
                 <p><strong><?php esc_html_e('✓ Emails are being sent normally', 'local-email-blocker'); ?></strong></p>
-                <?php if (Local_Email_Blocker::get_instance()->is_smtp_configured()): ?>
+                <?php if (Jahid\EmailBlocker\EmailBlocker::get_instance()->is_smtp_configured()): ?>
                     <p><?php esc_html_e('SMTP is properly configured for reliable delivery.', 'local-email-blocker'); ?></p>
                 <?php else: ?>
                     <p><?php esc_html_e('Using default mail delivery (SMTP bypass is enabled).', 'local-email-blocker'); ?></p>
@@ -55,7 +56,7 @@ $should_block_emails = Local_Email_Blocker::get_instance()->should_block_emails(
         </ul>
         <p><strong><?php esc_html_e('View Logs:', 'local-email-blocker'); ?></strong> <?php
             // translators: %s: URL to the Email Log page.
-            echo wp_kses_post(sprintf(__('Go to <a href="%s">Email Blocker → Email Log</a> to see intercepted emails', 'local-email-blocker'), esc_url(admin_url('admin.php?page=local-email-blocker'))));
+            echo wp_kses_post(sprintf(__('Go to <a href="%s">Email Blocker → Email Log</a> to see intercepted emails', 'local-email-blocker'), esc_url(admin_url('admin.php?page=lebdev'))));
         ?></p>
     </div>
 </div>

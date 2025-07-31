@@ -1,8 +1,5 @@
 <?php
-
-if (!defined('ABSPATH')) {
-    exit;
-}
+if ( ! defined( 'ABSPATH' ) ) exit; // Exit if accessed directly
 
 ?>
 <div class="email-field"><strong><?php esc_html_e('To:', 'local-email-blocker'); ?></strong> <?php echo esc_html($email->to_email); ?></div>
