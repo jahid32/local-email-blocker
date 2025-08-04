@@ -21,10 +21,18 @@ class Admin {
         add_action('wp_ajax_lebdev_delete_email', array($this, 'delete_email'));
         add_action('wp_ajax_lebdev_clear_all_emails', array($this, 'clear_all_emails'));
         add_action('admin_enqueue_scripts', array($this, 'enqueue_assets'));
+        add_filter('set-screen-option', array($this, 'set_screen_option'), 10, 3);
+    }
+
+    public function set_screen_option($status, $option, $value) {
+        if ('emails_per_page' == $option) {
+            return $value;
+        }
+        return $status;
     }
 
     public function add_admin_menu() {
-        add_menu_page(
+        $hook = add_menu_page(
             __('Email Blocker', 'local-email-blocker'),
             __('Email Blocker', 'local-email-blocker'),
             'manage_options',
@@ -51,6 +59,8 @@ class Admin {
             'lebdev-settings',
             array($this, 'settings_page')
         );
+
+        add_action("load-{$hook}", array($this, 'add_screen_options'));
     }
 
     public function register_settings() {
@@ -135,6 +145,16 @@ class Admin {
         echo '<div style="margin-top: 15px; padding: 10px; background: #f9f9f9; border-left: 4px solid #00a32a;"><h4 style="margin-top: 0;">' . esc_html__('Supported SMTP Plugins:', 'local-email-blocker') . '</h4><ul style="margin-bottom: 0;"><li>WP Mail SMTP</li><li>Easy WP SMTP</li><li>Post SMTP (Postman SMTP)</li><li>FluentSMTP</li><li>WP SMTP</li><li>' . esc_html__('Custom wp-config.php SMTP settings', 'local-email-blocker') . '</li></ul></div>';
     }
 
+    public function add_screen_options() {
+        $option = 'per_page';
+        $args = array(
+            'label'   => 'Emails per page',
+            'default' => 20,
+            'option'  => 'emails_per_page'
+        );
+        add_screen_option($option, $args);
+    }
+
     public function email_log_page() {
         $email_list_table = new EmailListTable();
         $email_list_table->prepare_items();
@@ -149,6 +169,8 @@ class Admin {
             foreach ($email_ids as $email_id) {
                 DB::get_instance()->delete_email($email_id);
             }
+
+            wp_cache_delete('leb_emails_count', 'leb_emails');
 
             wp_redirect(remove_query_arg(array('action', 'email_id')));
             exit;
@@ -186,6 +208,8 @@ class Admin {
 
         $email_id = isset($_POST['email_id']) ? absint($_POST['email_id']) : 0;
         DB::get_instance()->delete_email($email_id);
+        wp_cache_delete('leb_email_' . $email_id, 'leb_emails');
+        wp_cache_delete('leb_emails_count', 'leb_emails');
         wp_send_json_success();
     }
 
@@ -195,6 +219,7 @@ class Admin {
         }
 
         DB::get_instance()->clear_all_emails();
+        wp_cache_flush_group('leb_emails');
         wp_send_json_success();
     }
 

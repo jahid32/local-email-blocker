@@ -140,6 +140,7 @@ class EmailBlocker {
         );
 
         DB::get_instance()->insert_email($email_data);
+        wp_cache_delete('leb_emails_count', 'leb_emails');
         $this->block_this_email = true;
         return true;
     }
